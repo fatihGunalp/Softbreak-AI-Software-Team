@@ -1,0 +1,42 @@
+# Derleme çıktıları
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+*.nupkg
+
+# Test ve kapsam çıktıları
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+
+# IDE ve işletim sistemi
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+Thumbs.db
+.DS_Store
+
+# Gizli değerler ve yerel yapılandırma
+.env
+.env.*
+!.env.example
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+*.key
+*.pem
+
+# Günlükler
+*.log
+logs/
+
+# İç yönetim belgeleri ve yardımcı ayarları bu depoya girmez
+/AGENTS.md
+/CLAUDE.md
+/docs/
+.claude/
