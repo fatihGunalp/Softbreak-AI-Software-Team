@@ -6,6 +6,8 @@ C# ile kendi yapay zekâ uygulamanı sıfırdan kur. Bir dil modelini terminalde
 
 **Bölümün temel sorusu: Bir cevap kaç para?**
 
+▶ [Bölüm videosu](https://youtu.be/DSgWU0Kqm2o)
+
 Bu proje, Orion'a giden beş bölümlük serinin ilk adımıdır. Model eğitmek yerine mevcut büyük dil modellerini (LLM) C# uygulamasına entegre etmeyi öğretir. Her bölüm bağımsız bir proje olarak geliştirilecektir.
 
 ## Özellikler
@@ -165,4 +167,4 @@ Build, regresyon ve canlı kullanıcı kabulü ayrı doğrulama adımlarıdır. 
 
 Proje geliştiricisi ve eğitim içeriği: **Fatih Günalp — Softbreak**.
 
-Lisans ve katkı koşulları henüz bu bölüm için belirlenmemiştir.
+Lisans: [MIT](../../../LICENSE).
