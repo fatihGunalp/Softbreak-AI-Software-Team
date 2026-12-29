@@ -22,23 +22,6 @@ public sealed class FakeChatClient : IChatClient
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        List<ChatMessage> messageList = messages.ToList();
-
-        Console.WriteLine("\n--- MAF İLETİŞİM DENETİMİ ---");
-
-        Console.WriteLine("\nSistem Talimatı:");
-        Console.WriteLine(options?.Instructions);
-
-        Console.WriteLine($"\nMesaj Sayısı: {messageList.Count}");
-
-        foreach (ChatMessage message in messageList)
-        {
-            Console.WriteLine($"\nRol: {message.Role}");
-            Console.WriteLine($"İçerik: {message.Text}");
-        }
-
-        Console.WriteLine("\n--- DENETİM SONU ---");
-
         ChatMessage responseMessage = new(
             ChatRole.Assistant,
             "Mesajınız alındı.");

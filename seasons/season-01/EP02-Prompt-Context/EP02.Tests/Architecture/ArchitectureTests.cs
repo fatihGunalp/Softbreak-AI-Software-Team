@@ -26,7 +26,7 @@ public sealed class ArchitectureTests
     [Theory]
     [InlineData("EP02.Core", "")]
     [InlineData("EP02.Infrastructure", "EP02.Core,Microsoft.Agents.AI")]
-    [InlineData("EP02.Cli", "EP02.Core,EP02.Infrastructure")]
+    [InlineData("EP02.Cli", "EP02.Core,EP02.Infrastructure,Spectre.Console")]
     public void Proje_basvurulari_mimari_kurala_uyar(string project, string expected)
     {
         var actual = XDocument.Load(ProjectFile(project))

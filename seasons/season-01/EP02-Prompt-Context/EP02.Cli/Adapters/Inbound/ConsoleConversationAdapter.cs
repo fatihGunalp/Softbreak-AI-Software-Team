@@ -1,4 +1,5 @@
-﻿using EP02.Core.Contracts;
+﻿using EP02.Cli.Terminal;
+using EP02.Core.Contracts;
 using EP02.Core.Ports.Inbound;
 
 namespace EP02.Cli.Adapters.Inbound;
@@ -7,47 +8,60 @@ namespace EP02.Cli.Adapters.Inbound;
 /// Kullanıcı ile uygulama arasındaki
 /// terminal etkileşimini yönetir.
 /// </summary>
-public sealed class ConsoleConversationAdapter
+public sealed class ConsoleConversationAdapter(
+    IConversationService conversationService,
+    IMessageInput input,
+    IConversationView view)
 {
-    private readonly IConversationService _conversationService;
-
-    public ConsoleConversationAdapter(
-        IConversationService conversationService)
-    {
-        _conversationService = conversationService;
-    }
-
-    public async Task RunAsync(
-    CancellationToken cancellationToken = default)
+    /// <summary>Çıkış komutu veya girdi sonuna kadar konuşma döngüsünü yürütür.</summary>
+    public async Task RunAsync(CancellationToken cancellationToken = default)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
-            Console.Write("\nMesajınızı yazın: ");
+            string? line = await input.ReadAsync(cancellationToken);
 
-            string? message = Console.ReadLine();
-
-            if (message is null)
+            if (line is null)
                 break;
 
-            if (string.Equals(
-                message.Trim(),
-                "/exit",
-                StringComparison.OrdinalIgnoreCase))
+            switch (SlashCommands.Classify(line))
             {
-                break;
+                case InputKind.Exit:
+                    return;
+                case InputKind.Empty:
+                    view.ShowWarning("Mesaj boş olamaz.");
+                    break;
+                case InputKind.Help:
+                    ShowHelp();
+                    break;
+                case InputKind.Clear:
+                    view.Clear();
+                    view.ShowInfo("Görünüm temizlendi; konuşma geçmişi korunur.");
+                    break;
+                case InputKind.Unknown:
+                    view.ShowWarning("Bilinmeyen komut. Komutlar için /help yazın.");
+                    break;
+                default:
+                    await SendAsync(line, cancellationToken);
+                    break;
             }
+        }
+    }
 
-            if (string.IsNullOrWhiteSpace(message))
-            {
-                Console.WriteLine("Mesaj boş olamaz.");
-                continue;
-            }
+    /// <summary>Mesajı gönderir ve cevabı gösterir.</summary>
+    private async Task SendAsync(string message, CancellationToken cancellationToken)
+    {
+        AgentResult result = await view.WaitAsync(
+            () => conversationService.SendAsync(new AgentRequest(message), cancellationToken));
 
-            AgentResult result = await _conversationService.SendAsync(
-                new AgentRequest(message),
-                cancellationToken);
+        view.ShowAnswer(result.Text);
+    }
 
-            Console.WriteLine($"Ajan: {result.Text}");
+    /// <summary>Komut listesini gösterir.</summary>
+    private void ShowHelp()
+    {
+        foreach (SlashCommand command in SlashCommands.All)
+        {
+            view.ShowInfo($"{command.Name,-9} {command.Description}");
         }
     }
 }

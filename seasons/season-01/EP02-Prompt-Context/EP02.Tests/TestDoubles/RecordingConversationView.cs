@@ -1,0 +1,32 @@
+﻿using EP02.Cli.Terminal;
+
+namespace EP02.Tests.TestDoubles;
+
+/// <summary>
+/// Ekrana yazmak yerine gösterilenleri kaydeden sahte görünüm.
+/// </summary>
+internal sealed class RecordingConversationView : IConversationView
+{
+    public List<string> Answers { get; } = [];
+
+    public List<string> Infos { get; } = [];
+
+    public List<string> Warnings { get; } = [];
+
+    public int Clears { get; private set; }
+
+    /// <summary>İşlemi doğrudan çalıştırır.</summary>
+    public Task<T> WaitAsync<T>(Func<Task<T>> action) => action();
+
+    /// <summary>Cevabı kaydeder.</summary>
+    public void ShowAnswer(string text) => Answers.Add(text);
+
+    /// <summary>Bilgi mesajını kaydeder.</summary>
+    public void ShowInfo(string message) => Infos.Add(message);
+
+    /// <summary>Uyarıyı kaydeder.</summary>
+    public void ShowWarning(string message) => Warnings.Add(message);
+
+    /// <summary>Temizleme isteğini sayar.</summary>
+    public void Clear() => Clears++;
+}

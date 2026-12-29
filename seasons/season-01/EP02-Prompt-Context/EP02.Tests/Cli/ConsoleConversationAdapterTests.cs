@@ -6,22 +6,24 @@ namespace EP02.Tests.Cli;
 /// <summary>
 /// Konsol döngüsünün girdi davranışını doğrular.
 /// </summary>
-[Collection(ConsoleCollection.Name)]
 public sealed class ConsoleConversationAdapterTests
 {
+    private readonly RecordingConversationService _service = new();
+    private readonly RecordingConversationView _view = new();
+
     /// <summary>
     /// "/exit" komutu veya girdinin bitmesi döngüyü sonlandırır.
     /// </summary>
     [Theory]
-    [InlineData("merhaba\n/exit\ngonderilmemeli\n")]
-    [InlineData("merhaba\n  /EXIT  \ngonderilmemeli\n")]
-    [InlineData("merhaba\n")]
-    public async Task Cikis_komutu_veya_girdi_sonu_donguyu_bitirir(string input)
+    [InlineData("merhaba", "/exit", "gonderilmemeli")]
+    [InlineData("merhaba", "  /EXIT  ", "gonderilmemeli")]
+    [InlineData("merhaba")]
+    public async Task Cikis_komutu_veya_girdi_sonu_donguyu_bitirir(params string[] lines)
     {
-        var (service, output) = await Run(input);
+        await Run(lines);
 
-        Assert.Equal(["merhaba"], service.Messages);
-        Assert.Contains("Ajan: cevap", output);
+        Assert.Equal(["merhaba"], _service.Messages);
+        Assert.Equal(["cevap"], _view.Answers);
     }
 
     /// <summary>
@@ -30,35 +32,29 @@ public sealed class ConsoleConversationAdapterTests
     [Fact]
     public async Task Bos_satir_uyari_verir_ve_gonderilmez()
     {
-        var (service, output) = await Run("\n   \n/exit\n");
+        await Run("", "   ");
 
-        Assert.Empty(service.Messages);
-        Assert.Equal(2, output.Split("Mesaj boş olamaz.").Length - 1);
+        Assert.Empty(_service.Messages);
+        Assert.Equal(2, _view.Warnings.Count);
     }
 
     /// <summary>
-    /// Konsolu verilen girdiyle çalıştırır ve ekran çıktısını toplar.
+    /// Yerel ve bilinmeyen komutlar modele gönderilmez.
     /// </summary>
-    private static async Task<(RecordingConversationService Service, string Output)> Run(
-        string input)
+    [Fact]
+    public async Task Komutlar_modele_gonderilmez()
     {
-        TextReader originalIn = Console.In;
-        TextWriter originalOut = Console.Out;
-        using StringWriter output = new();
-        RecordingConversationService service = new();
+        await Run("/help", "/clear", "/yok");
 
-        try
-        {
-            Console.SetIn(new StringReader(input));
-            Console.SetOut(output);
-            await new ConsoleConversationAdapter(service).RunAsync();
-        }
-        finally
-        {
-            Console.SetIn(originalIn);
-            Console.SetOut(originalOut);
-        }
-
-        return (service, output.ToString());
+        Assert.Empty(_service.Messages);
+        Assert.Equal(1, _view.Clears);
+        Assert.Contains(_view.Infos, i => i.StartsWith("/exit"));
+        Assert.Single(_view.Warnings);
     }
+
+    /// <summary>
+    /// Adaptörü verilen satırlarla çalıştırır.
+    /// </summary>
+    private Task Run(params string[] lines) =>
+        new ConsoleConversationAdapter(_service, new ScriptedMessageInput(lines), _view).RunAsync();
 }

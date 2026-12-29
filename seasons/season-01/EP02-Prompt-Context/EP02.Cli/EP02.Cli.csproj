@@ -8,6 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\EP02.Core\EP02.Core.csproj" />
     <ProjectReference Include="..\EP02.Infrastructure\EP02.Infrastructure.csproj" />
   </ItemGroup>
