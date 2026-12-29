@@ -1,4 +1,5 @@
 ﻿using EP02.Core.Contracts;
+using EP02.Core.Ports.Outbound;
 using EP02.Infrastructure.Adapters.Outbound.Agents;
 using Microsoft.Extensions.AI;
 using EP02.Tests.TestDoubles;
@@ -8,9 +9,15 @@ namespace EP02.Tests.Infrastructure;
 /// <summary>
 /// MAF adaptörünün talimat, geçmiş ve ölçüm aktarımını doğrular.
 /// </summary>
-public sealed class MafAgentRuntimeTests
+public sealed class MafAgentRuntimeTests : AgentRuntimeContractTests
 {
     private const string Instructions = "test talimatı";
+
+    /// <summary>
+    /// Sınanacak MAF ajanını sahte model istemcisiyle oluşturur.
+    /// </summary>
+    private protected override IAgentRuntime CreateRuntime() =>
+        new MafAgentRuntime(new RecordingChatClient(), Instructions);
 
     /// <summary>
     /// Sistem talimatı seçeneklerle bir kez gider, mesaj listesine eklenmez.

@@ -20,6 +20,7 @@ internal sealed class RecordingChatClient : IChatClient
         ChatOptions? options = null,
         CancellationToken cancellationToken = default)
     {
+        cancellationToken.ThrowIfCancellationRequested();
         Calls.Add(messages.Select(m => (m.Role, m.Text)).ToList());
         Instructions.Add(options?.Instructions);
         return Task.FromResult(Respond());
