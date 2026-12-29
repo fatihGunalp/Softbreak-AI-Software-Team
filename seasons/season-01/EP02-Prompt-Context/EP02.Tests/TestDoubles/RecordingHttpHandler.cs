@@ -23,6 +23,8 @@ internal sealed class RecordingHttpHandler : HttpMessageHandler
 
     public Exception? Failure { get; set; }
 
+    public TimeSpan Delay { get; set; }
+
     /// <summary>İsteği kaydeder, sonra hata fırlatır veya hazır cevabı döndürür.</summary>
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
@@ -30,6 +32,8 @@ internal sealed class RecordingHttpHandler : HttpMessageHandler
     {
         string body = await request.Content!.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Method, request.RequestUri, body));
+
+        await Task.Delay(Delay, cancellationToken);
 
         if (Failure is not null)
         {
