@@ -1,0 +1,55 @@
+﻿using EP02.Core.Contracts;
+using EP02.Core.Ports.Outbound;
+using Microsoft.Agents.AI;
+using Microsoft.Extensions.AI;
+
+namespace EP02.Infrastructure.Adapters.Outbound.Agents;
+
+/// <summary>
+/// Microsoft Agent Framework üzerinden
+/// ajan çalıştırılmasını sağlayan adaptördür.
+/// </summary>
+public sealed class MafAgentRuntime : IAgentRuntime
+{
+    private readonly AIAgent _agent;
+    private AgentSession? _session;
+
+    public MafAgentRuntime(IChatClient chatClient, string instructions)
+    {
+        _agent = new ChatClientAgent(
+            chatClient,
+            instructions: instructions,
+            name: "SoftbreakAgent");
+    }
+
+    public async Task<AgentResult> RunAsync(
+    AgentRequest request,
+    CancellationToken cancellationToken = default)
+    {
+        _session ??= await _agent.CreateSessionAsync(
+            cancellationToken);
+
+        AgentResponse response = await _agent.RunAsync(
+            request.Message,
+            session: _session,
+            cancellationToken: cancellationToken);
+
+        return ToResult(response);
+    }
+
+    private static AgentResult ToResult(AgentResponse response)
+    {
+        TokenUsage? usage = response.Usage is { } details
+            ? new TokenUsage(
+                details.InputTokenCount,
+                details.OutputTokenCount,
+                details.TotalTokenCount,
+                details.ReasoningTokenCount)
+            : null;
+
+        return new AgentResult(
+            response.Text,
+            usage,
+            response.FinishReason?.Value);
+    }
+}
