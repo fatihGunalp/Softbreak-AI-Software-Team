@@ -1,9 +1,17 @@
 ﻿using EP02.Cli.Adapters.Inbound;
+using EP02.Tests.TestDoubles;
 
-namespace EP02.Tests;
+namespace EP02.Tests.Cli;
 
+/// <summary>
+/// Konsol döngüsünün girdi davranışını doğrular.
+/// </summary>
+[Collection(ConsoleCollection.Name)]
 public sealed class ConsoleConversationAdapterTests
 {
+    /// <summary>
+    /// "/exit" komutu veya girdinin bitmesi döngüyü sonlandırır.
+    /// </summary>
     [Theory]
     [InlineData("merhaba\n/exit\ngonderilmemeli\n")]
     [InlineData("merhaba\n  /EXIT  \ngonderilmemeli\n")]
@@ -16,6 +24,9 @@ public sealed class ConsoleConversationAdapterTests
         Assert.Contains("Ajan: cevap", output);
     }
 
+    /// <summary>
+    /// Boş satır uyarı gösterir ve ajana gönderilmez.
+    /// </summary>
     [Fact]
     public async Task Bos_satir_uyari_verir_ve_gonderilmez()
     {
@@ -25,6 +36,9 @@ public sealed class ConsoleConversationAdapterTests
         Assert.Equal(2, output.Split("Mesaj boş olamaz.").Length - 1);
     }
 
+    /// <summary>
+    /// Konsolu verilen girdiyle çalıştırır ve ekran çıktısını toplar.
+    /// </summary>
     private static async Task<(RecordingConversationService Service, string Output)> Run(
         string input)
     {

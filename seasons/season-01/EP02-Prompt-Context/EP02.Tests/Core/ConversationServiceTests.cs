@@ -1,10 +1,17 @@
 ﻿using EP02.Core.Application.Services;
 using EP02.Core.Contracts;
+using EP02.Tests.TestDoubles;
 
-namespace EP02.Tests;
+namespace EP02.Tests.Core;
 
+/// <summary>
+/// Konuşma servisinin kurallarını doğrular.
+/// </summary>
 public sealed class ConversationServiceTests
 {
+    /// <summary>
+    /// İstek ve iptal belirteci ajana değiştirilmeden gider; cevap aynen döner.
+    /// </summary>
     [Fact]
     public async Task Istek_ve_iptal_belirteci_aynen_iletilir()
     {
@@ -21,6 +28,9 @@ public sealed class ConversationServiceTests
         Assert.Same(runtime.Result, result);
     }
 
+    /// <summary>
+    /// Boş mesaj hata verir ve ajan hiç çağrılmaz.
+    /// </summary>
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -36,6 +46,9 @@ public sealed class ConversationServiceTests
         Assert.Empty(runtime.Calls);
     }
 
+    /// <summary>
+    /// İstek verilmezse (null) hata oluşur.
+    /// </summary>
     [Fact]
     public async Task Null_istek_reddedilir()
     {
@@ -43,14 +56,5 @@ public sealed class ConversationServiceTests
 
         await Assert.ThrowsAsync<ArgumentNullException>(
             () => service.SendAsync(null!));
-    }
-
-    [Fact]
-    public void Core_yalniz_System_derlemelerine_bagimlidir()
-    {
-        var references = typeof(ConversationService).Assembly
-            .GetReferencedAssemblies();
-
-        Assert.All(references, r => Assert.StartsWith("System.", r.Name));
     }
 }

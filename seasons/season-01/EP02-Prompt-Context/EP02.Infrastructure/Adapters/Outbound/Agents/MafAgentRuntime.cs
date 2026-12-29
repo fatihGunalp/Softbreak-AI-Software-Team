@@ -37,6 +37,9 @@ public sealed class MafAgentRuntime : IAgentRuntime
         return ToResult(response);
     }
 
+    /// <summary>
+    /// MAF cevabını uygulamanın sonuç tipine dönüştürür.
+    /// </summary>
     private static AgentResult ToResult(AgentResponse response)
     {
         TokenUsage? usage = response.Usage is { } details

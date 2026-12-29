@@ -1,13 +1,20 @@
 ﻿using EP02.Core.Contracts;
 using EP02.Infrastructure.Adapters.Outbound.Agents;
 using Microsoft.Extensions.AI;
+using EP02.Tests.TestDoubles;
 
-namespace EP02.Tests;
+namespace EP02.Tests.Infrastructure;
 
+/// <summary>
+/// MAF adaptörünün talimat, geçmiş ve ölçüm aktarımını doğrular.
+/// </summary>
 public sealed class MafAgentRuntimeTests
 {
     private const string Instructions = "test talimatı";
 
+    /// <summary>
+    /// Sistem talimatı seçeneklerle bir kez gider, mesaj listesine eklenmez.
+    /// </summary>
     [Fact]
     public async Task Talimat_secenekle_gider_ve_mesaj_olarak_tekrarlanmaz()
     {
@@ -22,6 +29,9 @@ public sealed class MafAgentRuntimeTests
             Assert.Single(client.Calls));
     }
 
+    /// <summary>
+    /// İkinci mesajda önceki konuşma sırasıyla ve tekrarsız gönderilir.
+    /// </summary>
     [Fact]
     public async Task Ikinci_turda_gecmis_sirayla_ve_tekrarsiz_gider()
     {
@@ -41,6 +51,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Equal(Instructions, client.Instructions[1]);
     }
 
+    /// <summary>
+    /// Yeni bir ajan önceki konuşmayı hatırlamaz.
+    /// </summary>
     [Fact]
     public async Task Yeni_calisma_ortami_eski_gecmisi_tasimaz()
     {
@@ -52,6 +65,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Equal([(ChatRole.User, "iki")], client.Calls[1]);
     }
 
+    /// <summary>
+    /// Modelin bildirdiği token sayıları ve bitiş nedeni aynen aktarılır.
+    /// </summary>
     [Fact]
     public async Task Bildirilen_kullanim_ve_bitis_nedeni_aynen_tasinir()
     {
@@ -70,6 +86,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Equal("length", result.FinishReason);
     }
 
+    /// <summary>
+    /// Model ölçüm bildirmezse değer uydurulmaz, null kalır.
+    /// </summary>
     [Fact]
     public async Task Bildirilmeyen_olcum_null_kalir()
     {
@@ -79,6 +98,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Null(result.FinishReason);
     }
 
+    /// <summary>
+    /// Eksik sayaç hesaplanmaz; sıfır ile "ölçülmedi" karıştırılmaz.
+    /// </summary>
     [Fact]
     public async Task Eksik_sayac_hesaplanmaz_ve_sifir_sifir_kalir()
     {
@@ -89,6 +111,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Equal(new TokenUsage(7, 0, null, null), result.Usage);
     }
 
+    /// <summary>
+    /// Sağlayıcıya özel bitiş nedeni kaybolmaz.
+    /// </summary>
     [Fact]
     public async Task Bilinmeyen_bitis_nedeni_korunur()
     {
@@ -99,6 +124,9 @@ public sealed class MafAgentRuntimeTests
         Assert.Equal("saglayiciya_ozel", result.FinishReason);
     }
 
+    /// <summary>
+    /// Verilen ölçümleri döndüren sahte modelle ajanı bir kez çalıştırır.
+    /// </summary>
     private static Task<AgentResult> RunWith(
         UsageDetails? usage,
         ChatFinishReason? finishReason)
