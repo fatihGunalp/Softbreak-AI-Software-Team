@@ -13,6 +13,8 @@ internal sealed class RecordingConversationView : IConversationView
 
     public List<string> Warnings { get; } = [];
 
+    public List<string> Errors { get; } = [];
+
     public int Clears { get; private set; }
 
     /// <summary>İşlemi doğrudan çalıştırır.</summary>
@@ -26,6 +28,9 @@ internal sealed class RecordingConversationView : IConversationView
 
     /// <summary>Uyarıyı kaydeder.</summary>
     public void ShowWarning(string message) => Warnings.Add(message);
+
+    /// <summary>Hatayı kaydeder.</summary>
+    public void ShowError(string message) => Errors.Add(message);
 
     /// <summary>Temizleme isteğini sayar.</summary>
     public void Clear() => Clears++;

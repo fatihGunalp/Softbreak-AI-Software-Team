@@ -13,8 +13,28 @@ public sealed class ConsoleConversationAdapter(
     IMessageInput input,
     IConversationView view)
 {
-    /// <summary>Çıkış komutu veya girdi sonuna kadar konuşma döngüsünü yürütür.</summary>
+    /// <summary>
+    /// Çıkış komutu, girdi sonu veya iptale kadar konuşma döngüsünü yürütür.
+    /// İptal (Ctrl+C) hata sayılmaz; döngü düzgün kapanır.
+    /// </summary>
     public async Task RunAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            await LoopAsync(cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+        }
+
+        if (cancellationToken.IsCancellationRequested)
+        {
+            view.ShowInfo("Çıkılıyor.");
+        }
+    }
+
+    /// <summary>Satırları okur ve komut veya mesaj olarak yönlendirir.</summary>
+    private async Task LoopAsync(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -47,13 +67,22 @@ public sealed class ConsoleConversationAdapter(
         }
     }
 
-    /// <summary>Mesajı gönderir ve cevabı gösterir.</summary>
+    /// <summary>
+    /// Mesajı gönderir ve cevabı gösterir. Hata olursa bildirir ve döngü sürer.
+    /// </summary>
     private async Task SendAsync(string message, CancellationToken cancellationToken)
     {
-        AgentResult result = await view.WaitAsync(
-            () => conversationService.SendAsync(new AgentRequest(message), cancellationToken));
+        try
+        {
+            AgentResult result = await view.WaitAsync(
+                () => conversationService.SendAsync(new AgentRequest(message), cancellationToken));
 
-        view.ShowAnswer(result.Text);
+            view.ShowAnswer(result.Text);
+        }
+        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            view.ShowError(ErrorMessages.For(exception));
+        }
     }
 
     /// <summary>Komut listesini gösterir.</summary>

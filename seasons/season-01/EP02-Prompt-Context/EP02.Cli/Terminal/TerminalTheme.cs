@@ -12,6 +12,7 @@ internal static class TerminalTheme
     public static readonly Color Ai = new(0xD2, 0xA8, 0xFF);
     public static readonly Color Success = new(0x3F, 0xB9, 0x50);
     public static readonly Color Warning = new(0xD2, 0x99, 0x22);
+    public static readonly Color Error = new(0xF8, 0x51, 0x49);
     public static readonly Color Muted = new(0x8B, 0x94, 0x9E);
     public static readonly Color Border = new(0x30, 0x36, 0x3D);
 }

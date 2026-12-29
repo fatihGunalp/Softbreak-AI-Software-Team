@@ -19,6 +19,9 @@ public sealed class PlainConversationView(IAnsiConsole console) : IConversationV
     /// <summary>Uyarıyı düz metin yazar.</summary>
     public void ShowWarning(string message) => console.WriteLine(message);
 
+    /// <summary>Hatayı "Hata:" önekiyle yazar.</summary>
+    public void ShowError(string message) => console.WriteLine($"Hata: {message}");
+
     /// <summary>Düz çıktıda ekran temizlenmez.</summary>
     public void Clear()
     {

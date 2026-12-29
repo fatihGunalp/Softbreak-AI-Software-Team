@@ -9,6 +9,7 @@ public sealed class PlainMessageInput(TextReader reader, TextWriter writer) : IM
     public async Task<string?> ReadAsync(CancellationToken cancellationToken)
     {
         await writer.WriteAsync("\nMesajınızı yazın: ");
-        return await reader.ReadLineAsync(cancellationToken);
+        // Konsol okuması iptali kendisi izlemez; bekleme ayrıca iptal edilir.
+        return await Task.Run(reader.ReadLine, CancellationToken.None).WaitAsync(cancellationToken);
     }
 }

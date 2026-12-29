@@ -24,6 +24,9 @@ public sealed class SpectreConversationView(IAnsiConsole console) : IConversatio
     /// <summary>Uyarıyı uyarı rengiyle yazar.</summary>
     public void ShowWarning(string message) => Write(message, TerminalTheme.Warning);
 
+    /// <summary>Hatayı etiketiyle ve hata rengiyle yazar.</summary>
+    public void ShowError(string message) => Write($"Hata: {message}", TerminalTheme.Error);
+
     /// <summary>Ekranı temizler.</summary>
     public void Clear() => console.Clear(true);
 

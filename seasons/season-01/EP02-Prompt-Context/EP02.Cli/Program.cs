@@ -43,6 +43,17 @@ IConversationView view = plain
     ? new PlainConversationView(console)
     : new SpectreConversationView(console);
 
+// İlk Ctrl+C süren işi iptal eder; ikincisi süreci hemen kapatır.
+using CancellationTokenSource cancellation = new();
+ConsoleCancelEventHandler onCancel = (_, eventArgs) =>
+{
+    eventArgs.Cancel = !cancellation.IsCancellationRequested;
+    cancellation.Cancel();
+};
+Console.CancelKeyPress += onCancel;
+
 // Uygulamayı başlat
 TitleScreen.Show(console, plain);
-await new ConsoleConversationAdapter(conversationService, input, view).RunAsync();
+await new ConsoleConversationAdapter(conversationService, input, view).RunAsync(cancellation.Token);
+
+Console.CancelKeyPress -= onCancel;

@@ -17,6 +17,9 @@ public interface IConversationView
     /// <summary>Uyarı mesajı gösterir.</summary>
     void ShowWarning(string message);
 
+    /// <summary>Hata mesajı gösterir.</summary>
+    void ShowError(string message);
+
     /// <summary>Yalnız görünümü temizler.</summary>
     void Clear();
 }

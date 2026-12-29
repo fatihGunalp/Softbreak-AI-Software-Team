@@ -28,6 +28,20 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
         _drawn = false;
         Draw();
 
+        try
+        {
+            return await ReadLineAsync(cancellationToken);
+        }
+        finally
+        {
+            Erase();
+            _drawn = false;
+        }
+    }
+
+    /// <summary>Tuşları gönderime veya girdi sonuna kadar işler.</summary>
+    private async Task<string?> ReadLineAsync(CancellationToken cancellationToken)
+    {
         while (true)
         {
             // Okumadan önce bekleyen tuş varsa yapıştırma veya önceden yazılmış girdidir.

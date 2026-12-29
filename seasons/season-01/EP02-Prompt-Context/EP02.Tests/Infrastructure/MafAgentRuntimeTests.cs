@@ -59,6 +59,27 @@ public sealed class MafAgentRuntimeTests : AgentRuntimeContractTests
     }
 
     /// <summary>
+    /// Başarısız mesaj geçmişe eklenmez; sonraki istek temiz gider.
+    /// </summary>
+    [Fact]
+    public async Task Basarisiz_mesaj_gecmise_eklenmez()
+    {
+        RecordingChatClient client = new()
+        {
+            Respond = () => throw new HttpRequestException()
+        };
+        MafAgentRuntime runtime = new(client, Instructions);
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => runtime.RunAsync(new AgentRequest("bir")));
+
+        client.Respond = () => new ChatResponse(new ChatMessage(ChatRole.Assistant, "cevap"));
+        await runtime.RunAsync(new AgentRequest("iki"));
+
+        Assert.Equal([(ChatRole.User, "iki")], client.Calls[1]);
+    }
+
+    /// <summary>
     /// Yeni bir ajan önceki konuşmayı hatırlamaz.
     /// </summary>
     [Fact]
