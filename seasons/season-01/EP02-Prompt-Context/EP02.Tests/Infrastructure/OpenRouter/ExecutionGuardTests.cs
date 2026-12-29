@@ -201,6 +201,24 @@ public sealed class ExecutionGuardTests
     }
 
     /// <summary>
+    /// Ek kural isteği reddedebilir; temel kurallar çıkarılamadan koruma genişler.
+    /// </summary>
+    [Fact]
+    public async Task Ek_kural_istegi_reddeder()
+    {
+        ExecutionGuard guard = new(new RejectingRule());
+        guard.Approve(Settings, Policy);
+        OpenRouterChatClient client = new(
+            new HttpClient(new ExecutionGuardHandler(guard, _network)), Settings);
+
+        var exception = await Assert.ThrowsAsync<ExecutionDeniedException>(
+            () => client.GetResponseAsync([new ChatMessage(ChatRole.User, "x")]));
+
+        Assert.Equal("ek kural", exception.Message);
+        Assert.Empty(_network.Requests);
+    }
+
+    /// <summary>
     /// Korumalı sahte ağa bağlı HttpClient oluşturur.
     /// </summary>
     private HttpClient Http() => new(new ExecutionGuardHandler(_guard, _network));

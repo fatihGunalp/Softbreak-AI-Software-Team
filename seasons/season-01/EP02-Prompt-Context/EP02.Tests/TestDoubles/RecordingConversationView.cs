@@ -15,6 +15,8 @@ internal sealed class RecordingConversationView : IConversationView
 
     public List<string> Errors { get; } = [];
 
+    public List<string> Measured { get; } = [];
+
     public int Clears { get; private set; }
 
     /// <summary>İşlemi doğrudan çalıştırır.</summary>
@@ -31,6 +33,9 @@ internal sealed class RecordingConversationView : IConversationView
 
     /// <summary>Hatayı kaydeder.</summary>
     public void ShowError(string message) => Errors.Add(message);
+
+    /// <summary>Ölçüm satırını kaydeder.</summary>
+    public void ShowMeasurements(string line) => Measured.Add(line);
 
     /// <summary>Temizleme isteğini sayar.</summary>
     public void Clear() => Clears++;

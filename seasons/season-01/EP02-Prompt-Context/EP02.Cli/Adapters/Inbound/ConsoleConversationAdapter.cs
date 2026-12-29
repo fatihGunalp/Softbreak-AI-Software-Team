@@ -13,6 +13,8 @@ public sealed class ConsoleConversationAdapter(
     IMessageInput input,
     IConversationView view)
 {
+    private readonly SessionUsage _usage = new();
+
     /// <summary>
     /// Çıkış komutu, girdi sonu veya iptale kadar konuşma döngüsünü yürütür.
     /// İptal (Ctrl+C) hata sayılmaz; döngü düzgün kapanır.
@@ -57,6 +59,10 @@ public sealed class ConsoleConversationAdapter(
                     view.Clear();
                     view.ShowInfo("Görünüm temizlendi; konuşma geçmişi korunur.");
                     break;
+                case InputKind.Usage:
+                    foreach (string row in _usage.Summary())
+                        view.ShowInfo(row);
+                    break;
                 case InputKind.Unknown:
                     view.ShowWarning("Bilinmeyen komut. Komutlar için /help yazın.");
                     break;
@@ -77,10 +83,13 @@ public sealed class ConsoleConversationAdapter(
             AgentResult result = await view.WaitAsync(
                 () => conversationService.SendAsync(new AgentRequest(message), cancellationToken));
 
+            _usage.Add(result);
             view.ShowAnswer(result.Text);
+            view.ShowMeasurements(Measurements.Line(result));
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
+            _usage.AddFailure();
             view.ShowError(ErrorMessages.For(exception));
         }
     }

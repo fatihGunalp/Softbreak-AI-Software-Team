@@ -8,9 +8,6 @@ namespace EP02.Infrastructure.Adapters.Outbound.ChatClients.OpenRouter;
 /// </summary>
 internal static class OpenRouterResponseParser
 {
-    public const string ProviderKey = "openrouter.provider";
-    public const string CostKey = "openrouter.cost";
-
     /// <summary>Başarılı HTTP gövdesini ayrıştırır; kullanılamayan cevapta hata verir.</summary>
     public static ChatResponse Parse(ReadOnlyMemory<byte> json)
     {
@@ -51,12 +48,12 @@ internal static class OpenRouterResponseParser
 
             if (Text(root, "provider") is { } provider)
             {
-                extra[ProviderKey] = provider;
+                extra[ResponseProperties.Provider] = provider;
             }
 
             if (Cost(Get(root, "usage")) is { } cost)
             {
-                extra[CostKey] = cost;
+                extra[ResponseProperties.CostUsd] = cost;
             }
 
             response.AdditionalProperties = extra;

@@ -9,6 +9,7 @@ public static class SlashCommands
     [
         new("/help", "Kullanılabilir komutlar", InputKind.Help),
         new("/clear", "Görünümü temizle", InputKind.Clear),
+        new("/usage", "Token ve maliyet bilgileri", InputKind.Usage),
         new("/exit", "Uygulamadan çık", InputKind.Exit),
     ];
 

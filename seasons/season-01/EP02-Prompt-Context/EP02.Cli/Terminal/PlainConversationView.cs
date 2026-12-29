@@ -13,6 +13,9 @@ public sealed class PlainConversationView(IAnsiConsole console) : IConversationV
     /// <summary>Cevabı "Ajan:" önekiyle yazar.</summary>
     public void ShowAnswer(string text) => console.WriteLine($"Ajan: {SafeText.Clean(text)}");
 
+    /// <summary>Ölçümleri düz metin yazar.</summary>
+    public void ShowMeasurements(string line) => console.WriteLine(line);
+
     /// <summary>Mesajı düz metin yazar.</summary>
     public void ShowInfo(string message) => console.WriteLine(message);
 

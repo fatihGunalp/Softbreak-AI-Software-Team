@@ -3,8 +3,18 @@
 /// <summary>
 /// Oturumun onayını, sayaçlarını ve harcamasını tutar. Hiçbir şeyi diske yazmaz.
 /// </summary>
-public sealed class ExecutionGuard
+public sealed class ExecutionGuard(params IExecutionRule[] additionalRules)
 {
+    // Temel kurallar çıkarılamaz; dışarıdan yalnız ek kural eklenerek koruma sıkılaştırılır.
+    private readonly IExecutionRule[] _rules =
+    [
+        new CallLimitRule(),
+        new InputLimitRule(),
+        new ContextCapacityRule(),
+        new BudgetRule(),
+        .. additionalRules,
+    ];
+
     private readonly Lock _gate = new();
     private (OpenRouterOptions Settings, ExecutionPolicy Policy)? _approval;
     private bool _inFlight;
@@ -65,31 +75,15 @@ public sealed class ExecutionGuard
                 throw new ExecutionDeniedException("Süren bir istek var.");
             }
 
-            if (Calls >= policy.MaxCalls)
-            {
-                throw new ExecutionDeniedException("Çağrı sayısı sınırına ulaşıldı.");
-            }
-
             int input = RequestInspector.Inspect(body, settings);
+            ReservationContext context = new(settings, policy, input, Calls, SpentUsd);
 
-            if (input > policy.MaxInputTokens)
+            foreach (IExecutionRule rule in _rules)
             {
-                throw new ExecutionDeniedException("Girdi sınırı aşılıyor.");
-            }
-
-            if (policy.ContextLength is not { } context || (long)input + settings.MaxOutputTokens > context)
-            {
-                throw new ExecutionDeniedException("Bağlam kapasitesi bilinmiyor veya yetersiz.");
-            }
-
-            if (policy.PromptPrice is not { } prompt || policy.CompletionPrice is not { } completion)
-            {
-                throw new ExecutionDeniedException("Fiyat bilinmiyor.");
-            }
-
-            if (SpentUsd + input * prompt + settings.MaxOutputTokens * completion > policy.BudgetUsd)
-            {
-                throw new ExecutionDeniedException("Bütçe aşılabilir.");
+                if (rule.Check(context) is { } reason)
+                {
+                    throw new ExecutionDeniedException(reason);
+                }
             }
 
             Calls++;

@@ -9,4 +9,17 @@
 public sealed record AgentResult(
     string Text,
     TokenUsage? Usage,
-    string? FinishReason);
+    string? FinishReason)
+{
+    /// <summary>Bildirilen maliyet (USD); bildirilmediyse null.</summary>
+    public decimal? CostUsd { get; init; }
+
+    /// <summary>Cevabı veren sağlayıcı; bildirilmediyse null.</summary>
+    public string? Provider { get; init; }
+
+    /// <summary>Cevabı veren model; bildirilmediyse null.</summary>
+    public string? Model { get; init; }
+
+    /// <summary>İstek ile cevap arasında geçen süre; ölçülmediyse null.</summary>
+    public TimeSpan? Duration { get; init; }
+}

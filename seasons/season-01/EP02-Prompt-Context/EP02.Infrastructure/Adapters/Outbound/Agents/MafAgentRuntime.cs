@@ -1,7 +1,9 @@
 ﻿using EP02.Core.Contracts;
 using EP02.Core.Ports.Outbound;
+using EP02.Infrastructure.Adapters.Outbound.ChatClients;
 using Microsoft.Agents.AI;
 using Microsoft.Extensions.AI;
+using System.Diagnostics;
 
 namespace EP02.Infrastructure.Adapters.Outbound.Agents;
 
@@ -29,13 +31,18 @@ public sealed class MafAgentRuntime : IAgentRuntime
         _session ??= await _agent.CreateSessionAsync(
             cancellationToken);
 
+        Stopwatch watch = Stopwatch.StartNew();
         AgentResponse response = await _agent.RunAsync(
             request.Message,
             session: _session,
             cancellationToken: cancellationToken);
 
-        return ToResult(response);
+        return ToResult(response) with { Duration = watch.Elapsed };
     }
+
+    /// <summary>Sağlayıcıya özel ek alanı okur.</summary>
+    private static object? Extra(AgentResponse response, string key) =>
+        response.AdditionalProperties?.TryGetValue(key, out object? value) == true ? value : null;
 
     /// <summary>
     /// MAF cevabını uygulamanın sonuç tipine dönüştürür.
@@ -53,6 +60,11 @@ public sealed class MafAgentRuntime : IAgentRuntime
         return new AgentResult(
             response.Text,
             usage,
-            response.FinishReason?.Value);
+            response.FinishReason?.Value)
+        {
+            CostUsd = Extra(response, ResponseProperties.CostUsd) as decimal?,
+            Provider = Extra(response, ResponseProperties.Provider) as string,
+            Model = (response.RawRepresentation as ChatResponse)?.ModelId,
+        };
     }
 }

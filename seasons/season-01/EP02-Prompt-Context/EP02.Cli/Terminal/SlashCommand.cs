@@ -7,6 +7,7 @@ public enum InputKind
     Message,
     Help,
     Clear,
+    Usage,
     Exit,
     Unknown,
 }

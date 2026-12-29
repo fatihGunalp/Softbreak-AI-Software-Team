@@ -11,6 +11,9 @@ public interface IConversationView
     /// <summary>Ajan cevabını gösterir.</summary>
     void ShowAnswer(string text);
 
+    /// <summary>Cevabın altındaki ölçüm satırını gösterir.</summary>
+    void ShowMeasurements(string line);
+
     /// <summary>Bilgi mesajı gösterir.</summary>
     void ShowInfo(string message);
 

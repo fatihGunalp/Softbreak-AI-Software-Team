@@ -15,8 +15,11 @@ public sealed class SpectreConversationView(IAnsiConsole console) : IConversatio
     public void ShowAnswer(string text)
     {
         console.Write(new Text("AI [DEMO]\n", new Style(TerminalTheme.Ai, decoration: Decoration.Bold)));
-        Write(SafeText.Clean(text) + "\n", TerminalTheme.Text);
+        Write(SafeText.Clean(text), TerminalTheme.Text);
     }
+
+    /// <summary>Ölçümleri soluk renkle yazar.</summary>
+    public void ShowMeasurements(string line) => Write(line + "\n", TerminalTheme.Muted);
 
     /// <summary>Bilgi mesajını yazar.</summary>
     public void ShowInfo(string message) => Write(message, TerminalTheme.Text);

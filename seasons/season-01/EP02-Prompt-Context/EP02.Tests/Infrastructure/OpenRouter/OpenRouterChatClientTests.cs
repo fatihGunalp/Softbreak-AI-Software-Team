@@ -2,6 +2,7 @@
 using System.Text.Json;
 using EP02.Core.Contracts;
 using EP02.Infrastructure.Adapters.Outbound.Agents;
+using EP02.Infrastructure.Adapters.Outbound.ChatClients;
 using EP02.Infrastructure.Adapters.Outbound.ChatClients.OpenRouter;
 using EP02.Tests.TestDoubles;
 using Microsoft.Extensions.AI;
@@ -87,8 +88,12 @@ public sealed class OpenRouterChatClientTests
         Assert.Equal(new TokenUsage(11, 7, 18, 2), result.Usage);
         Assert.Equal("stop", result.FinishReason);
         Assert.Equal("cevap", result.Text);
-        Assert.Equal("P", response.AdditionalProperties!["openrouter.provider"]);
-        Assert.Equal(0.000123m, response.AdditionalProperties["openrouter.cost"]);
+        Assert.Equal(0.000123m, result.CostUsd);
+        Assert.Equal("P", result.Provider);
+        Assert.Equal("m/x", result.Model);
+        Assert.NotNull(result.Duration);
+        Assert.Equal("P", response.AdditionalProperties![ResponseProperties.Provider]);
+        Assert.Equal(0.000123m, response.AdditionalProperties[ResponseProperties.CostUsd]);
     }
 
     /// <summary>
@@ -106,7 +111,7 @@ public sealed class OpenRouterChatClientTests
 
         Assert.Null(response.Usage!.InputTokenCount);
         Assert.Null(response.Usage.OutputTokenCount);
-        Assert.False(response.AdditionalProperties!.ContainsKey("openrouter.cost"));
+        Assert.False(response.AdditionalProperties!.ContainsKey(ResponseProperties.CostUsd));
         Assert.Null(response.FinishReason);
     }
 
