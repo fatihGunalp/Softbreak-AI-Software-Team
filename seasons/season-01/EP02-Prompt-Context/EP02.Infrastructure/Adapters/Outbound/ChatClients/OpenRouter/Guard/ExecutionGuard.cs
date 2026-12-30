@@ -3,7 +3,7 @@
 /// <summary>
 /// Oturumun onayını, sayaçlarını ve harcamasını tutar. Hiçbir şeyi diske yazmaz.
 /// </summary>
-public sealed class ExecutionGuard(params IExecutionRule[] additionalRules)
+public sealed class ExecutionGuard(P07Approval? p07, params IExecutionRule[] additionalRules)
 {
     // Temel kurallar çıkarılamaz; dışarıdan yalnız ek kural eklenerek koruma sıkılaştırılır.
     private readonly IExecutionRule[] _rules =
@@ -25,6 +25,39 @@ public sealed class ExecutionGuard(params IExecutionRule[] additionalRules)
 
     /// <summary>Maliyeti bilinmeyen bir denemeden sonra true olur ve oturum boyunca kalır.</summary>
     public bool IsBlocked { get; private set; }
+
+    /// <summary>Onaylı çalışma politikası; onay yoksa null. Yalnız görüntüleme içindir.</summary>
+    public ExecutionPolicy? Policy
+    {
+        get
+        {
+            lock (_gate)
+            {
+                return _approval?.Policy;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Bu oturumda artık istek gönderilemiyorsa nedeni, gönderilebiliyorsa null.
+    /// </summary>
+    public string? ClosedReason
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (IsBlocked)
+                {
+                    return "İsteğin maliyeti bilinmiyor.";
+                }
+
+                return _approval is var (_, policy) && Calls >= policy.MaxCalls
+                    ? "Çağrı sınırı doldu."
+                    : null;
+            }
+        }
+    }
 
     /// <summary>Onaylanan bekleme süresi.</summary>
     internal TimeSpan Timeout => _approval?.Policy.Timeout ?? TimeSpan.Zero;
@@ -60,9 +93,21 @@ public sealed class ExecutionGuard(params IExecutionRule[] additionalRules)
     {
         lock (_gate)
         {
+            // Ağdan önceki kesin kapı: P07 kaydı yoksa oturum onayı olsa da istek gitmez.
+            if (p07 is null)
+            {
+                throw new ExecutionDeniedException("P07 onayı kayıtlı değil; canlı model çağrısı kapalı.");
+            }
+
             if (_approval is not var (settings, policy))
             {
                 throw new ExecutionDeniedException("Canlı çağrı için onay yok.");
+            }
+
+            // P07 kaydı varlığıyla yetmez: oturum ayarı onaylanan sınırların içinde olmalıdır.
+            if (p07.Violation(settings, policy) is { } excess)
+            {
+                throw new ExecutionDeniedException(excess);
             }
 
             if (IsBlocked)
@@ -82,7 +127,10 @@ public sealed class ExecutionGuard(params IExecutionRule[] additionalRules)
             {
                 if (rule.Check(context) is { } reason)
                 {
-                    throw new ExecutionDeniedException(reason);
+                    throw new ExecutionDeniedException(reason)
+                    {
+                        IsSizeLimit = rule is InputLimitRule or ContextCapacityRule,
+                    };
                 }
             }
 

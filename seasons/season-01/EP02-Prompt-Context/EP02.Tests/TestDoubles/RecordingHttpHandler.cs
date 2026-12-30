@@ -17,6 +17,8 @@ internal sealed class RecordingHttpHandler : HttpMessageHandler
 
     public List<(HttpMethod Method, Uri? Uri, string Body)> Requests { get; } = [];
 
+    public List<string?> Authorizations { get; } = [];
+
     public HttpStatusCode Status { get; set; } = HttpStatusCode.OK;
 
     public string Response { get; set; } = Success;
@@ -32,6 +34,7 @@ internal sealed class RecordingHttpHandler : HttpMessageHandler
     {
         string body = await request.Content!.ReadAsStringAsync(cancellationToken);
         Requests.Add((request.Method, request.RequestUri, body));
+        Authorizations.Add(request.Headers.Authorization?.ToString());
 
         await Task.Delay(Delay, cancellationToken);
 

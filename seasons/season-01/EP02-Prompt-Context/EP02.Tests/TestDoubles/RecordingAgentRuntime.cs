@@ -12,6 +12,9 @@ internal sealed class RecordingAgentRuntime : IAgentRuntime
 
     public AgentResult Result { get; } = new("cevap", Usage: null, FinishReason: null);
 
+    /// <summary>Bu sahte ajan geçmiş tutmaz.</summary>
+    public int? HistoryMessageCount => 0;
+
     /// <summary>
     /// İsteği kaydedip sabit sonucu döndürür.
     /// </summary>

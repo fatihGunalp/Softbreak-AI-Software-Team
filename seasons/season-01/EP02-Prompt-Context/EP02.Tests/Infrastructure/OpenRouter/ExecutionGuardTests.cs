@@ -22,7 +22,7 @@ public sealed class ExecutionGuardTests
         PromptPrice: 0.000001m, CompletionPrice: 0.000002m, Timeout: TimeSpan.FromSeconds(5));
 
     private readonly RecordingHttpHandler _network = new();
-    private readonly ExecutionGuard _guard = new();
+    private readonly ExecutionGuard _guard = new(TestApprovals.P07);
 
     /// <summary>
     /// Onayla tek istek gider; sayaç ve maliyet işlenir.
@@ -206,7 +206,7 @@ public sealed class ExecutionGuardTests
     [Fact]
     public async Task Ek_kural_istegi_reddeder()
     {
-        ExecutionGuard guard = new(new RejectingRule());
+        ExecutionGuard guard = new(TestApprovals.P07, new RejectingRule());
         guard.Approve(Settings, Policy);
         OpenRouterChatClient client = new(
             new HttpClient(new ExecutionGuardHandler(guard, _network)), Settings);

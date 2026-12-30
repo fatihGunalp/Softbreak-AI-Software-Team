@@ -1,4 +1,5 @@
 ﻿using EP02.Cli.Terminal;
+using EP02.Core.Contracts;
 
 namespace EP02.Tests.TestDoubles;
 
@@ -18,6 +19,12 @@ internal sealed class RecordingConversationView : IConversationView
     public List<string> Measured { get; } = [];
 
     public int Clears { get; private set; }
+
+    public List<(ConversationStatus Status, bool IncludeHistory, bool Compact)> Statuses { get; } = [];
+
+    /// <summary>Gösterilen durumu kaydeder.</summary>
+    public void ShowStatus(ConversationStatus status, bool includeHistory, bool compact = false) =>
+        Statuses.Add((status, includeHistory, compact));
 
     /// <summary>İşlemi doğrudan çalıştırır.</summary>
     public Task<T> WaitAsync<T>(Func<Task<T>> action) => action();

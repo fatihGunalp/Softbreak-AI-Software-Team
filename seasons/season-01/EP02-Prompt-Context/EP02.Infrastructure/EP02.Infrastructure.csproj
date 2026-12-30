@@ -14,4 +14,11 @@
     <ProjectReference Include="..\EP02.Core\EP02.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Prompts\Analyst\1.0.0.md" LogicalName="Prompts/Analyst/1.0.0.md" WithCulture="false" />
+    <EmbeddedResource Include="Prompts\Analyst\2.0.0.md" LogicalName="Prompts/Analyst/2.0.0.md" WithCulture="false" />
+    <EmbeddedResource Include="Prompts\Architect\1.0.0.md" LogicalName="Prompts/Architect/1.0.0.md" WithCulture="false" />
+    <EmbeddedResource Include="Prompts\Developer\1.0.0.md" LogicalName="Prompts/Developer/1.0.0.md" WithCulture="false" />
+  </ItemGroup>
+
 </Project>

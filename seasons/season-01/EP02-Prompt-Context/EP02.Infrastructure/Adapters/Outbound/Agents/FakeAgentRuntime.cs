@@ -11,6 +11,9 @@ namespace EP02.Infrastructure.Adapters.Outbound.Agents;
 /// </summary>
 public sealed class FakeAgentRuntime : IAgentRuntime
 {
+    /// <summary>Bu taklit geçmiş tutmaz.</summary>
+    public int? HistoryMessageCount => 0;
+
     public Task<AgentResult> RunAsync(
         AgentRequest request,
         CancellationToken cancellationToken = default)

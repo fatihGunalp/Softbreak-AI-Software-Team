@@ -1,11 +1,13 @@
-﻿using Spectre.Console;
+﻿using EP02.Core.Contracts;
+using Spectre.Console;
 
 namespace EP02.Cli.Terminal;
 
 /// <summary>
 /// Yönlendirilmiş veya sınırlı terminal için renksiz düz metin görünümü.
 /// </summary>
-public sealed class PlainConversationView(IAnsiConsole console) : IConversationView
+public sealed class PlainConversationView(IAnsiConsole console, StatusBoard? board = null)
+    : IConversationView
 {
     /// <summary>Gösterge çizmeden işlemi bekler.</summary>
     public Task<T> WaitAsync<T>(Func<Task<T>> action) => action();
@@ -24,6 +26,10 @@ public sealed class PlainConversationView(IAnsiConsole console) : IConversationV
 
     /// <summary>Hatayı "Hata:" önekiyle yazar.</summary>
     public void ShowError(string message) => console.WriteLine($"Hata: {message}");
+
+    /// <summary>Durumu yazmaz; düz giriş istemi değiştiğinde yazar.</summary>
+    public void ShowStatus(ConversationStatus status, bool includeHistory, bool compact = false) =>
+        board?.Update(status, includeHistory);
 
     /// <summary>Düz çıktıda ekran temizlenmez.</summary>
     public void Clear()

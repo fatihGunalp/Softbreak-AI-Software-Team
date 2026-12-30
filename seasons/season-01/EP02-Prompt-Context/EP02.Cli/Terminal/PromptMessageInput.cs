@@ -8,23 +8,57 @@ namespace EP02.Cli.Terminal;
 /// İki çizgi arasında mesaj girişini okur ve çizer.
 /// Yapıştırmayla gelen satır sonu gönderim sayılmaz.
 /// </summary>
-public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput input) : IMessageInput
+public sealed class PromptMessageInput(
+    IAnsiConsole console,
+    IAnsiConsoleInput input,
+    StatusBoard? status = null) : IMessageInput
 {
-    public const string Placeholder = "Mesajınızı Yazın";
+    public const string Placeholder = "Mesajınızı yazın";
 
     private static readonly TimeSpan PasteWindow = TimeSpan.FromMilliseconds(30);
     private static readonly TimeSpan ResizePoll = TimeSpan.FromMilliseconds(150);
 
     private LineEditor _editor = new();
+    private string? _hint;
+    private bool _secret;
     private bool _drawn;
     private int _drawnRule;
     private int _drawnColumn;
     private int _drawnWidth;
 
     /// <summary>Enter'a basılana kadar tuşları okur; metni veya seçilen komutu döndürür.</summary>
-    public async Task<string?> ReadAsync(CancellationToken cancellationToken)
+    public Task<string?> ReadAsync(CancellationToken cancellationToken) => ReadFieldAsync(null, cancellationToken);
+
+    /// <summary>
+    /// Seçim veya onay cevabı okur: alanda "?" işareti ve ipucu görünür, komut menüsü açılmaz.
+    /// </summary>
+    public Task<string?> ReadChoiceAsync(string hint, CancellationToken cancellationToken) =>
+        ReadFieldAsync(hint, cancellationToken);
+
+    /// <summary>
+    /// Gizli değer okur: karakterler "•" görünür, gönderilen değer sohbete yazılmaz, Esc vazgeçer.
+    /// </summary>
+    public async Task<string?> ReadSecretAsync(string hint, CancellationToken cancellationToken)
     {
-        _editor = new LineEditor();
+        _secret = true;
+
+        try
+        {
+            return await ReadFieldAsync(hint, cancellationToken);
+        }
+        finally
+        {
+            _secret = false;
+            // Yazılan değer alan nesnesinde tutulmaz.
+            _editor = new LineEditor();
+        }
+    }
+
+    /// <summary>Giriş alanını mesaj veya seçim görünümünde açar, okur ve kaldırır.</summary>
+    private async Task<string?> ReadFieldAsync(string? hint, CancellationToken cancellationToken)
+    {
+        _hint = hint;
+        _editor = new LineEditor(commandMenu: hint is null && !_secret);
         _drawn = false;
         Draw();
 
@@ -50,6 +84,11 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
             cancellationToken.ThrowIfCancellationRequested();
 
             if (read is not { } key)
+            {
+                return null;
+            }
+
+            if (_secret && key.Key == ConsoleKey.Escape)
             {
                 return null;
             }
@@ -85,16 +124,21 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
     private async Task<ConsoleKeyInfo?> ReadKeyAsync(CancellationToken cancellationToken)
     {
         Task<ConsoleKeyInfo?> pending = input.ReadKeyAsync(true, cancellationToken);
+        int seenWidth = _drawnWidth;
 
         while (!pending.IsCompleted)
         {
             await Task.WhenAny(pending, Task.Delay(ResizePoll, cancellationToken));
             cancellationToken.ThrowIfCancellationRequested();
 
-            if (!pending.IsCompleted && console.Profile.Width != _drawnWidth)
+            // Sürükleme sırasında çizmek imleç hesabını şaşırtır; genişlik iki okumada aynı kalınca çizilir.
+            int width = console.Profile.Width;
+            if (!pending.IsCompleted && width == seenWidth && width != _drawnWidth)
             {
                 Draw();
             }
+
+            seenWidth = width;
         }
 
         return await pending;
@@ -109,7 +153,7 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
         _drawnWidth = console.Profile.Width;
         int width = Math.Max(10, console.Profile.Width - 1);
         int room = width - 3;
-        IReadOnlyList<Rune> text = _editor.Text;
+        IReadOnlyList<Rune> text = _secret ? [.. _editor.Text.Select(_ => new Rune('•'))] : _editor.Text;
 
         // İmleç görünür kalacak şekilde satır yatay kaydırılır.
         int start = _editor.Cursor;
@@ -127,14 +171,42 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
             visible.Append(text[i].ToString());
         }
 
-        Erase();
+        // Önce silip sonra çizmek titremeye yol açar; eski alanın üzerine yazılır.
+        Ansi("\u001b[?25l");
+
+        if (_drawn)
+        {
+            MoveToTop();
+        }
+
         var muted = new Style(TerminalTheme.Muted);
-        console.Write(new Text(new string('─', width) + "\n", muted));
-        console.Write(new Text("❯ ", new Style(TerminalTheme.Success)));
+        console.Write(new Text(new string('─', width), muted));
+        EndLine();
+        console.Write(_hint is null
+            ? new Text("❯ ", new Style(TerminalTheme.Success))
+            : new Text("? ", new Style(TerminalTheme.Warning)));
         console.Write(text.Count == 0
-            ? new Text(Placeholder, muted)
+            ? new Text(_hint is null ? Placeholder : Fit(_hint, room), muted)
             : new Text(visible.ToString(), new Style(TerminalTheme.Text)));
-        console.Write(new Text("\n" + new string('─', width) + "\n", muted));
+        EndLine();
+        console.Write(new Text(new string('─', width), muted));
+        EndLine();
+
+        // Durum çubuğu giriş alanının parçasıdır; onunla birlikte yerinde güncellenir ve silinir.
+        var bar = status?.Rows(width) ?? [];
+
+        foreach (var row in bar)
+        {
+            var paragraph = new Paragraph();
+
+            foreach ((string part, Style style) in row)
+            {
+                paragraph.Append(part, style);
+            }
+
+            console.Write(paragraph);
+            EndLine();
+        }
 
         IReadOnlyList<SlashCommand> menu = _editor.Menu;
 
@@ -142,19 +214,49 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
         {
             bool selected = i == _editor.Selected;
             console.Write(new Text(
-                $"{(selected ? "❯ " : "  ")}{menu[i].Name,-9} {menu[i].Description}\n",
-                new Style(selected ? TerminalTheme.Primary : TerminalTheme.Text)).Overflow(Overflow.Ellipsis));
+                Fit($"{(selected ? "❯ " : "  ")}{menu[i].Name,-9} {menu[i].Description}", width),
+                new Style(selected ? TerminalTheme.Primary : TerminalTheme.Text)));
+            EndLine();
         }
 
         if (menu.Count > 0)
         {
-            console.Write(new Text("↑ ↓ Seç · Enter Çalıştır · Esc Kapat\n", muted).Overflow(Overflow.Ellipsis));
+            console.Write(new Text(Fit("↑ ↓ Seç · Enter Çalıştır · Esc Kapat", width), muted));
+            EndLine();
         }
 
-        int up = menu.Count > 0 ? menu.Count + 3 : 2;
+        // Menü kapandıysa altta kalan eski satırlar temizlenir.
+        Ansi("\u001b[J");
+
+        int up = (menu.Count > 0 ? menu.Count + 3 : 2) + bar.Count;
         (_drawnRule, _drawnColumn) = (width, 2 + before);
-        Ansi($"\u001b[{up}A\r\u001b[{2 + before}C");
+        Ansi($"\u001b[{up}A\r\u001b[{2 + before}C\u001b[?25h");
         _drawn = true;
+    }
+
+    /// <summary>Satırı tek terminal satırında kalacak şekilde "…" ile kısaltır.</summary>
+    private static string Fit(string line, int width)
+    {
+        if (new Segment(line).CellCount() <= width)
+        {
+            return line;
+        }
+
+        var result = new StringBuilder();
+        int used = 0;
+
+        foreach (Rune rune in line.EnumerateRunes())
+        {
+            if (used + Cells(rune) > width - 1)
+            {
+                break;
+            }
+
+            result.Append(rune.ToString());
+            used += Cells(rune);
+        }
+
+        return result.Append('…').ToString();
     }
 
     /// <summary>Önceki giriş alanını siler.</summary>
@@ -165,11 +267,21 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
             return;
         }
 
+        MoveToTop();
+        Ansi("\u001b[J");
+    }
+
+    /// <summary>İmleci çizili giriş alanının ilk satırına taşır.</summary>
+    private void MoveToTop()
+    {
         // Pencere daraldıysa terminal üst çizgiyi birkaç satıra bölmüş olabilir.
         int now = Math.Max(1, console.Profile.Width);
         int up = (_drawnRule + now - 1) / now + _drawnColumn / now;
-        Ansi($"\u001b[{up}A\r\u001b[J");
+        Ansi($"\u001b[{up}A\r");
     }
+
+    /// <summary>Satırda kalan eski karakterleri temizleyip alt satıra geçer.</summary>
+    private void EndLine() => Ansi("\u001b[K\r\n");
 
     /// <summary>Giriş alanını kaldırır ve gönderilen satırı sohbete yazar.</summary>
     private void Finish(string result)
@@ -177,7 +289,7 @@ public sealed class PromptMessageInput(IAnsiConsole console, IAnsiConsoleInput i
         Erase();
         _drawn = false;
 
-        if (!string.IsNullOrWhiteSpace(result))
+        if (!_secret && !string.IsNullOrWhiteSpace(result))
         {
             console.Write(new Text($"❯ {SafeText.Clean(result)}\n", new Style(TerminalTheme.Primary)));
         }

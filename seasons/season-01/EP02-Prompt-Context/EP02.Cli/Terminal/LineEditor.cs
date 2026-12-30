@@ -6,7 +6,7 @@ namespace EP02.Cli.Terminal;
 /// <summary>
 /// Yazılan satırın ve slash menüsünün durumunu tutar. Ekrana çizim yapmaz.
 /// </summary>
-public sealed class LineEditor
+public sealed class LineEditor(bool commandMenu = true)
 {
     private readonly List<Rune> _text = [];
     private bool _menuClosed;
@@ -21,7 +21,7 @@ public sealed class LineEditor
     public string Value => string.Concat(_text.Select(r => r.ToString()));
 
     public IReadOnlyList<SlashCommand> Menu =>
-        !_menuClosed && _text.Count > 0 && _text[0].Value == '/' ? SlashCommands.Matching(Value) : [];
+        commandMenu && !_menuClosed && _text.Count > 0 && _text[0].Value == '/' ? SlashCommands.Matching(Value) : [];
 
     /// <summary>Enter'da gönderilecek değer: menü açıksa seçili komut, değilse metin.</summary>
     public string Submission => Menu is { Count: > 0 } menu ? menu[Selected].Name : Value;

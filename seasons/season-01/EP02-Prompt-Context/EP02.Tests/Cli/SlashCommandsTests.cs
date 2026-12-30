@@ -22,6 +22,9 @@ public sealed class SlashCommandsTests
     /// Menü yazılan önekle süzülür.
     /// </summary>
     [Fact]
-    public void Menu_onekle_suzulur() =>
-        Assert.Equal("/clear", Assert.Single(SlashCommands.Matching("/c")).Name);
+    public void Menu_onekle_suzulur()
+    {
+        Assert.Equal(["/clear", "/context", "/config"], SlashCommands.Matching("/c").Select(c => c.Name));
+        Assert.Equal("/clear", Assert.Single(SlashCommands.Matching("/cl")).Name);
+    }
 }

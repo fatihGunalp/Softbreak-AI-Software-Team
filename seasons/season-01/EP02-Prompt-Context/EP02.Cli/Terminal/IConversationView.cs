@@ -1,4 +1,6 @@
-﻿namespace EP02.Cli.Terminal;
+﻿using EP02.Core.Contracts;
+
+namespace EP02.Cli.Terminal;
 
 /// <summary>
 /// Konuşmanın ekranda nasıl gösterileceğini tanımlar.
@@ -20,8 +22,19 @@ public interface IConversationView
     /// <summary>Uyarı mesajı gösterir.</summary>
     void ShowWarning(string message);
 
+    /// <summary>
+    /// Bölümlü raporu yazar: girintisiz satır başlık, girintili satır değer, "Not:" açıklamadır.
+    /// </summary>
+    void ShowReport(string report) => ShowInfo(report);
+
     /// <summary>Hata mesajı gösterir.</summary>
     void ShowError(string message);
+
+    /// <summary>
+    /// Konuşma durumunu bildirir. <paramref name="compact"/>, cevap sonrası güncellemeyi belirtir;
+    /// görünümler cevapların altına durum yazmaz.
+    /// </summary>
+    void ShowStatus(ConversationStatus status, bool includeHistory, bool compact = false);
 
     /// <summary>Yalnız görünümü temizler.</summary>
     void Clear();

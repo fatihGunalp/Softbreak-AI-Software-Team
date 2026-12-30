@@ -16,16 +16,26 @@ public sealed class SessionUsage
     /// <summary>Cevap alınamayan isteği sayar; maliyeti bilinmez.</summary>
     public void AddFailure() => _failed++;
 
+    /// <summary>Toplamları sıfırlar; DEMO ve canlı ölçümleri karışmasın diye mod geçişinde kullanılır.</summary>
+    public void Clear()
+    {
+        _results.Clear();
+        _failed = 0;
+    }
+
     /// <summary>
     /// Toplamları satır satır döndürür. Eksik ölçüm varsa kaç cevapta bildirilmediği yazılır.
     /// </summary>
-    public IReadOnlyList<string> Summary() =>
+    public IReadOnlyList<string> Summary(bool live = false) =>
     [
         $"Cevap: {_results.Count} · Başarısız istek: {_failed}",
         "Girdi token : " + Total(r => r.Usage?.InputTokens, v => Measurements.Count((long)v)),
         "Çıktı token : " + Total(r => r.Usage?.OutputTokens, v => Measurements.Count((long)v)),
-        "Maliyet     : " + Total(r => r.CostUsd, v => Measurements.Cost(v)),
-        "Başarısız isteklerin token ve maliyeti toplamlara dahil değildir.",
+        // Canlıda harcama korumadan gösterilir; ikinci bir maliyet toplamı yazılmaz.
+        .. live
+            ? (string[])["Başarısız isteklerin tokenları toplamlara dahil değildir."]
+            : ["Maliyet     : " + Total(r => r.CostUsd, v => Measurements.Cost(v)),
+                "Başarısız isteklerin token ve maliyeti toplamlara dahil değildir."],
     ];
 
     /// <summary>Bildirilen değerleri toplar; hiçbiri bildirilmediyse N/A döner.</summary>

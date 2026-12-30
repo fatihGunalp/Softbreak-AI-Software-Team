@@ -8,6 +8,10 @@ public enum InputKind
     Help,
     Clear,
     Usage,
+    Role,
+    Context,
+    Reset,
+    Config,
     Exit,
     Unknown,
 }

@@ -15,12 +15,22 @@ public sealed class OpenRouterChatClient : IChatClient
     public static readonly Uri Endpoint = new("https://openrouter.ai/api/v1/chat/completions");
 
     private readonly HttpClient _http;
-    private readonly OpenRouterOptions _settings;
+    private OpenRouterOptions _settings;
 
     public OpenRouterChatClient(HttpClient http, OpenRouterOptions settings)
     {
         settings.Validate();
         _http = http;
+        _settings = settings;
+    }
+
+    /// <summary>
+    /// Sonraki isteklerin ayarını değiştirir. Koruma onayını değiştirmez: onaylanandan farklı bir
+    /// istek gövdesi ağa çıkmadan reddedilir.
+    /// </summary>
+    public void Use(OpenRouterOptions settings)
+    {
+        settings.Validate();
         _settings = settings;
     }
 

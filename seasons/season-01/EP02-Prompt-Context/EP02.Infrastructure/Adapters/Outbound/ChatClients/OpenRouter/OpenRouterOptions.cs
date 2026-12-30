@@ -36,6 +36,9 @@ public sealed record OpenRouterOptions(
         "int4", "int8", "fp4", "mxfp4", "nvfp4", "fp6", "fp8", "mxfp8", "fp16", "bf16", "fp32", "unknown",
     };
 
+    /// <summary>Precision değerinin OpenRouter filtresinde tanınıp tanınmadığı.</summary>
+    public static bool IsKnownQuantization(string value) => Quantizations.Contains(value);
+
     /// <summary>Eksik veya geçersiz seçimde hata verir; istek hiç gönderilmez.</summary>
     public void Validate()
     {

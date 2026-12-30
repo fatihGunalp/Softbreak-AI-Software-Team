@@ -10,7 +10,6 @@ public static class TitleScreen
     private const string Title = "CLI AGENT";
     private const string Identity = "SOFTBREAK AI SOFTWARE TEAM · SEASON 01 · EP02";
     private const string Subtitle = "Prompt & Context";
-    private const string Mode = "Mod: DEMO (sahte model, gerçek çağrı yapılmaz)";
 
     /// <summary>Kontur ve gölge, ana rengin bu oranda koyusudur.</summary>
     private const double ShadowFactor = 0.55;
@@ -44,7 +43,6 @@ public static class TitleScreen
             console.WriteLine(Title);
             console.WriteLine(Identity.Replace('·', '-'));
             console.WriteLine(Subtitle);
-            console.WriteLine(Mode);
             return;
         }
 
@@ -62,7 +60,6 @@ public static class TitleScreen
         console.Write(new Text(Identity + "\n", new Style(TerminalTheme.Muted)));
         console.Write(new Rule { Style = new Style(TerminalTheme.Border) });
         console.Write(new Text(Subtitle + "\n", new Style(decoration: Decoration.Bold)));
-        console.Write(new Text(Mode + "\n", new Style(TerminalTheme.Warning)));
     }
 
     /// <summary>Satırı sütun konumuna göre renklendirir.</summary>

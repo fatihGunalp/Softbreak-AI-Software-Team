@@ -17,6 +17,9 @@ public sealed class ConversationService : IConversationService
         _agentRuntime = agentRuntime;
     }
 
+    /// <summary>Ajanın tuttuğu geçmişteki mesaj sayısı.</summary>
+    public int? HistoryMessageCount => _agentRuntime.HistoryMessageCount;
+
     public async Task<AgentResult> SendAsync(
         AgentRequest request,
         CancellationToken cancellationToken = default)
