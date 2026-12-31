@@ -4,6 +4,8 @@
 
 **Bölümün temel sorusu: Aynı model, aynı cümle: neden üç farklı cevap?**
 
+▶ [Bölüm videosu](https://youtu.be/gYp8vQWUeaI)
+
 Modele bir görev tanımı (talimat) ve bağlam (konuşma geçmişi) veriyoruz. Ajan, Microsoft Agent Framework ile oluşturulur.
 
 ## Özellikler

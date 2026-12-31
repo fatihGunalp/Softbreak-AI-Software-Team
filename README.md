@@ -8,6 +8,8 @@ C# / .NET ile bir yapay zekâ yazılım ekibini adım adım kuran eğitim projes
 
 **EP02 sorusu: Aynı model, aynı cümle: neden üç farklı cevap?** Modele Analist, Mimar ve Geliştirici görev tanımları veriyor, konuşma geçmişini açıp kapatıyor, ajanı Microsoft Agent Framework ile oluşturuyoruz.
 
+▶ Video: [EP02 — Prompt & Context](https://youtu.be/gYp8vQWUeaI)
+
 Ayrıntılar: [EP02 README](seasons/season-01/EP02-Prompt-Context/README.md).
 
 ## Hızlı başlangıç
