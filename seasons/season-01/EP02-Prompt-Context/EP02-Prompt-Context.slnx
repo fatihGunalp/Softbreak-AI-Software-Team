@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EP02.Cli/EP02.Cli.csproj" />
+  <Project Path="EP02.Core/EP02.Core.csproj" />
+  <Project Path="EP02.Infrastructure/EP02.Infrastructure.csproj" />
+  <Project Path="EP02.Tests/EP02.Tests.csproj" />
+</Solution>
