@@ -6,6 +6,10 @@ C# / .NET ile bir yapay zekâ yazılım ekibini adım adım kuran eğitim projes
 
 ▶ Video: [EP01 — Kendi Yapay Zekâ Ekibini Kur: İlk Adım API Bağlantısı](https://youtu.be/DSgWU0Kqm2o)
 
+**EP02 sorusu: Aynı model, aynı cümle: neden üç farklı cevap?** Modele Analist, Mimar ve Geliştirici görev tanımları veriyor, konuşma geçmişini açıp kapatıyor, ajanı Microsoft Agent Framework ile oluşturuyoruz.
+
+Ayrıntılar: [EP02 README](seasons/season-01/EP02-Prompt-Context/README.md).
+
 ## Hızlı başlangıç
 
 Gereksinimler: [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet), Windows 11 ve Unicode destekli terminal, [OpenRouter](https://openrouter.ai/) API anahtarı.
@@ -28,7 +32,7 @@ Kullanım, güvenlik sınırları ve yapılandırma dosyaları: [EP01 README](se
 - Yapay zekâ önerir ve üretir.
 - İnsan karar verir ve onaylar.
 - C# deterministik kuralları uygular.
-- İlerleyen bölümlerde model etkileşimini ve ajan akışını Microsoft Agent Framework yönetecek (EP01'de kullanılmıyor).
+- EP02'den itibaren model etkileşimi Microsoft Agent Framework üzerinden yapılır (EP01'de kullanılmıyor).
 
 ## Season 01 — Orion
 
@@ -37,8 +41,8 @@ Hedef, beş bölüm sonunda gereksinim analizi ve görev planlama yapan Orion aj
 | Bölüm | Konu | Durum |
 |---|---|---|
 | EP01 | [LLM Integration](seasons/season-01/EP01-LLM-Integration/) | Tamamlandı |
-| EP02 | Prompt & Context | Sırada |
-| EP03 | Structured Output | Planlandı |
+| EP02 | [Prompt & Context](seasons/season-01/EP02-Prompt-Context/) | Tamamlandı |
+| EP03 | Structured Output | Sırada |
 | EP04 | Human-in-the-Loop | Planlandı |
 | EP05 | Orion | Planlandı |
 
